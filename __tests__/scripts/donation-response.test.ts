@@ -16,11 +16,20 @@ describe('donation response classification', () => {
     expect(classifyDonationResponse(block)).toBe('automation-blocked')
   })
   it.each([
-    { ...block, status: 404 },
     { ...block, server: 'nginx' },
     { ...block, body: 'Forbidden' },
     { ...block, body: '<h1>Sorry, you have been blocked</h1>' },
-  ])('keeps ordinary errors as failures: %j', (response) => {
+    { provider: 'zeffy', status: 403 },
+    { provider: 'givebutter', status: 403, body: 'Forbidden' },
+  ])('reports any other donation 403 as unverified by automation: %j', (response) => {
+    expect(classifyDonationResponse(response)).toBe('automation-blocked')
+  })
+  it.each([
+    { ...block, status: 404 },
+    { ...block, status: 401 },
+    { ...block, status: 410 },
+    { ...block, status: 500 },
+  ])('keeps every non-403 error a failure: %j', (response) => {
     expect(classifyDonationResponse(response)).toBe('unreachable')
   })
   // Cloudflare's managed challenge carries `cf-mitigated: challenge`.
@@ -38,9 +47,11 @@ describe('donation response classification', () => {
     { ...managed, mitigated: '' },
     { ...managed, mitigated: 'block' },
     { ...managed, server: 'nginx' },
-    { ...managed, status: 404 },
-  ])('keeps anything short of the managed-challenge header a failure: %j', (response) => {
-    expect(classifyDonationResponse(response)).toBe('unreachable')
+  ])('reports a 403 without the managed-challenge header as unverified too: %j', (response) => {
+    expect(classifyDonationResponse(response)).toBe('automation-blocked')
+  })
+  it('keeps a non-403 managed response a failure', () => {
+    expect(classifyDonationResponse({ ...managed, status: 404 })).toBe('unreachable')
   })
   // Shape measured 2026-11-12: identical for a live hosted button and a made-up one.
   const dataDome = {
@@ -68,12 +79,10 @@ describe('donation response classification', () => {
     expect(classifyDonationResponse(response)).toBe('automation-blocked')
   })
   it.each([
-    { ...dataDome, provider: 'zeffy' },
     { ...dataDome, status: 404 },
     { ...dataDome, status: 500 },
     { ...dataDome, status: 0 },
-    { ...dataDome2026, provider: 'givebutter' },
-  ])('keeps every other PayPal failure, and non-PayPal 403s, a failure: %j', (response) => {
+  ])('keeps every other PayPal failure a failure: %j', (response) => {
     expect(classifyDonationResponse(response)).toBe('unreachable')
   })
   it('accepts a successful provider response', () => {
