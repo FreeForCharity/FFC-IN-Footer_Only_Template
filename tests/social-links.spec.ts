@@ -40,9 +40,11 @@ test.describe('Footer Social Links', () => {
     )
 
     for (const social of testConfig.socialLinks) {
-      // The "Manage this site" link also points at this site's GitHub
-      // repository (at #manage-this-site); it is not a social icon.
-      const link = page.locator(`footer a[href*="${social.url}"]:not([href$="#manage-this-site"])`)
+      // The "How to edit this site" link also points at this site's GitHub
+      // repository (at #how-to-edit-this-site); it is not a social icon.
+      const link = page.locator(
+        `footer a[href*="${social.url}"]:not([href$="#how-to-edit-this-site"])`
+      )
       await expect(link).toBeVisible()
       await expect(link).toHaveAttribute('aria-label', social.ariaLabel)
     }
