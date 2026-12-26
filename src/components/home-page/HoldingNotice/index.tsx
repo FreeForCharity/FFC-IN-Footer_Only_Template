@@ -62,6 +62,7 @@ const HoldingNotice = ({ page }: { page: HoldingPage }) => {
 
   const facts: { label: string; value: React.ReactNode }[] = [
     { label: 'Registered for', value: page.originalUser.trim() || CONFIRMING },
+    { label: 'Date of application', value: page.appliedOn.trim() || CONFIRMING },
     { label: 'What it was used for', value: page.originalUse.trim() || CONFIRMING },
     { label: 'Site last seen working', value: page.lastSeenWorking.trim() || CONFIRMING },
     {
