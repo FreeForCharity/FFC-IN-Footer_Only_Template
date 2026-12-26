@@ -14,6 +14,10 @@ import VulnDisclosurePage, {
   metadata as vulnMeta,
 } from '../../src/app/vulnerability-disclosure-policy/page'
 
+// These tests cover a charity's own site. The holding-page wording is covered
+// in donation-policy-status.test.tsx.
+jest.mock('@/data/holding-page', () => ({ holdingPage: null }))
+
 const pages = [
   { name: 'Donation Policy', Component: DonationPolicyPage, meta: donationMeta },
   { name: 'Security Acknowledgements', Component: SecurityAckPage, meta: securityMeta },
