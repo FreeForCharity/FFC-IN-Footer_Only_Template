@@ -19,6 +19,7 @@ import {
   volunteerHref,
 } from '@/lib/site.config'
 
+import { holdingPage } from '@/data/holding-page'
 import { SaleShareOptOut } from '@/components/sale-share-opt-out'
 
 // Visible stand-in for a footer-standard field the charity has not supplied
@@ -153,7 +154,10 @@ const Footer: React.FC = () => {
               // the ids the home page really renders, so a dead link added here
               // fails the suite instead of shipping.
               { name: 'Home', href: '/' },
-              { name: 'Team', href: '/#team' },
+              // A holding page has no Team section (see src/data/holding-page.ts).
+              holdingPage
+                ? { name: 'Claim this name', href: '/#ask' }
+                : { name: 'Team', href: '/#team' },
               // Giving and volunteering pathways. Each is a single link, not a
               // page section: the configured URL, or an email to the charity
               // when none is set (see donateHref / volunteerHref).
@@ -165,6 +169,16 @@ const Footer: React.FC = () => {
               { name: 'Supported Charity Login', href: siteConfig.supportedBy.hubUrl },
             ].map((link) => {
               const isExternal = link.href.startsWith('http')
+              // With no page and no contact email there is nowhere to send
+              // anyone, so the name stands as plain text beside its placeholder.
+              if (link.href.startsWith('mailto:?')) {
+                return (
+                  <li key={link.name}>
+                    <span className="text-[16px] font-[500]">{link.name}</span>
+                    {'pending' in link && link.pending && <PendingNote />}
+                  </li>
+                )
+              }
               return (
                 <li key={link.name}>
                   <Link

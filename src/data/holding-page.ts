@@ -1,0 +1,37 @@
+/**
+ * Holding page: what the home page shows for a domain that has no site.
+ *
+ * Leave this `null` on a charity's own site; the home page then shows the team
+ * as usual. Set it on a repository that only holds a domain: the home page then
+ * says who the domain was registered for and how its original group, or another
+ * charity, can ask for it.
+ *
+ * Every value is public. Write only what is confirmed and leave the rest empty:
+ * an empty `originalUser`, `originalUse`, `lastSeenWorking` or `archiveUrl` is
+ * shown as still being confirmed, never guessed. Never write that a group has
+ * closed or lost its tax status, and never name or give contact details of the
+ * person who registered the domain.
+ */
+export type HoldingPage = {
+  /** The bare domain, e.g. `example.org`. */
+  domain: string
+  /** The group's public name and town. '' while it is not confirmed. */
+  originalUser: string
+  /** One line on what the domain was used for. '' while it is not confirmed. */
+  originalUse: string
+  /** Month and year the group's own site was last seen working, or ''. */
+  lastSeenWorking: string
+  /**
+   * https URL of ONE saved copy in the Internet Archive that a person has
+   * opened and seen to be the group's own content, or ''. Later copies can
+   * show spam, a parking page or another owner.
+   */
+  archiveUrl: string
+  /**
+   * Whether other charities may ask for the domain. Keep it false while the
+   * domain still carries mail, or when the name fits only one group.
+   */
+  openToOthers: boolean
+}
+
+export const holdingPage: HoldingPage | null = null
