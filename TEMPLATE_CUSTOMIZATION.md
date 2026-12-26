@@ -93,11 +93,14 @@ charity's name, URL, contact email, social links, etc.
 - **Holding pages** — a repository that only holds a domain, with no site yet,
   sets `holdingPage` in [`src/data/holding-page.ts`](./src/data/holding-page.ts).
   A notice above the usual page then says who the domain was registered for,
-  when that group applied, what it was used for, when its site was last seen working and where a saved
-  copy is, and links to the client area for the original group to claim it. The
-  rest of the page, team section and footer included, does not change. `openToOthers` adds the
-  same route for another charity. Leave unconfirmed facts empty: they show as
-  still being confirmed. On a charity's own site it stays `null`.
+  when that group applied, what it was used for, when its site was last seen
+  working and where a saved copy is, and links to the client area for the
+  original group to claim it. The rest of the page, team section and footer
+  included, does not change. `openToOthers` adds the same route for another
+  charity. Leave unconfirmed facts empty: they show as still being confirmed.
+  Set `taxStatusLabel` to `''` unless the IRS lists the group today; the
+  donation policy then says its status is not confirmed. On a charity's own
+  site `holdingPage` stays `null`.
 - **Footer quick links** — the list in `src/components/footer/index.tsx` must
   only contain destinations your site actually serves. Add an entry per section
   or route you add.

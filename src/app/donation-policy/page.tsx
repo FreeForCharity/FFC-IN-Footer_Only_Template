@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { holdingPage } from '@/data/holding-page'
 import { siteConfig } from '@/lib/site.config'
 import { pageMetadata } from '@/lib/pageMetadata'
 import ContactDetails from '@/components/policy/ContactDetails'
@@ -60,6 +61,12 @@ export default function DonationPolicy() {
               {name} is a qualified 501(c)(3) nonprofit organization
               {`${einClause}.`} Donations are tax-deductible to the full extent allowed by law.
               Please consult your own tax advisor about how the law applies to your gift.
+            </p>
+          ) : holdingPage ? (
+            // Nobody has confirmed the group's status yet, so claim neither way.
+            <p>
+              {siteConfig.supportedBy.name} has not confirmed {name}&apos;s tax status. Please check
+              it with the IRS or a tax advisor before claiming a deduction.
             </p>
           ) : (
             <p>
