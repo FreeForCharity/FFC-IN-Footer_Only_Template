@@ -29,7 +29,7 @@ function Request({
         primary ? 'border-[#2a6682]' : 'border-gray-300'
       }`}
     >
-      <h2 className="font-serif-display text-[28px] font-[600] leading-tight">{title}</h2>
+      <h3 className="font-serif-display text-[28px] font-[600] leading-tight">{title}</h3>
       <p className="mt-3">{text}</p>
       <ul className="mt-3 mb-6 list-disc pl-5">
         {include.map((item) => (
@@ -49,7 +49,9 @@ function Request({
 }
 
 /**
- * The home page of a domain that has no site (see src/data/holding-page.ts).
+ * The notice above the home page of a domain that has no site (see
+ * src/data/holding-page.ts). It only adds: the page below it, with its own
+ * top-level heading, is the template's and stays whole.
  * The supporting organization's name and client-area link come from
  * `siteConfig.supportedBy`, like the footer's "Supported by" line.
  */
@@ -79,9 +81,9 @@ const HoldingNotice = ({ page }: { page: HoldingPage }) => {
       <div className="bg-[#2a6682] text-white">
         <div className="mx-auto max-w-[1080px] px-5 py-12 md:py-16">
           <p className="font-serif-display text-[24px] font-[600] break-words">{domain}</p>
-          <h1 className="mt-4 font-serif-display text-[36px] md:text-[44px] font-[600] leading-tight">
+          <h2 className="mt-4 font-serif-display text-[36px] md:text-[44px] font-[600] leading-tight">
             This web address is on hold
-          </h1>
+          </h2>
           <p className="mt-4 max-w-[640px] text-[19px]">
             There&apos;s no site at {domain} right now. {supporter}, a nonprofit that helps small
             charities get online, looks after the name.

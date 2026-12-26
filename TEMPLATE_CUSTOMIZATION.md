@@ -92,9 +92,10 @@ charity's name, URL, contact email, social links, etc.
   charity supplies it; this template's own config lists none.
 - **Holding pages** — a repository that only holds a domain, with no site yet,
   sets `holdingPage` in [`src/data/holding-page.ts`](./src/data/holding-page.ts).
-  The home page then says who the domain was registered for, what it was used
-  for, when its site was last seen working and where a saved copy is, and links
-  to the client area for the original group to claim it. `openToOthers` adds the
+  A notice above the usual page then says who the domain was registered for,
+  what it was used for, when its site was last seen working and where a saved
+  copy is, and links to the client area for the original group to claim it. The
+  rest of the page, team section and footer included, does not change. `openToOthers` adds the
   same route for another charity. Leave unconfirmed facts empty: they show as
   still being confirmed. On a charity's own site it stays `null`.
 - **Footer quick links** — the list in `src/components/footer/index.tsx` must

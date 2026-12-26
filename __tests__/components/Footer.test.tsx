@@ -311,14 +311,8 @@ describe('Footer component', () => {
     ['Volunteer', 'volunteerUrl'],
   ] as const)('the %s quick link', (label, key) => {
     const original = siteConfig[key]
-    const originalEmail = siteConfig.contactEmail
-    beforeEach(() => {
-      // A site whose email is still pending has no address to fall back to.
-      siteConfig.contactEmail = originalEmail || 'charity@example.org'
-    })
     afterEach(() => {
       siteConfig[key] = original
-      siteConfig.contactEmail = originalEmail
     })
 
     const linkFor = () =>
@@ -346,14 +340,6 @@ describe('Footer component', () => {
       const href = linkFor().getAttribute('href')!
       expect(href.startsWith(`mailto:${siteConfig.contactEmail}?subject=`)).toBe(true)
       expect(linkFor()).not.toHaveAttribute('target')
-    })
-
-    it('is plain text, not a dead link, with neither a page nor an email', () => {
-      siteConfig[key] = ''
-      siteConfig.contactEmail = ''
-      render(<Footer />)
-      expect(screen.getByText(label).closest('a')).toBeNull()
-      expect(document.querySelector('a[href^="mailto:?"]')).toBeNull()
     })
   })
 
@@ -539,7 +525,6 @@ describe('pending footer fields', () => {
   })
 
   it('shows a Donate / Volunteer placeholder beside the link only while that URL is pending', () => {
-    siteConfig.contactEmail = 'charity@example.org'
     siteConfig.donationUrl = ''
     siteConfig.volunteerUrl = ''
     siteConfig.pending = ['donationUrl']

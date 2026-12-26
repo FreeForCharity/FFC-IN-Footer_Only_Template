@@ -4,8 +4,13 @@ import TheFreeForCharityTeam from '@/components/home-page/TheFreeForCharityTeam'
 import { holdingPage } from '@/data/holding-page'
 
 const index = () => {
-  // A repository that only holds a domain shows the holding notice instead.
-  return <div>{holdingPage ? <HoldingNotice page={holdingPage} /> : <TheFreeForCharityTeam />}</div>
+  return (
+    <div>
+      {/* A repository that only holds a domain adds a notice above the usual page. */}
+      {holdingPage && <HoldingNotice page={holdingPage} />}
+      <TheFreeForCharityTeam />
+    </div>
+  )
 }
 
 export default index

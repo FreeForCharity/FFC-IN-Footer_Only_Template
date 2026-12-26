@@ -1,10 +1,10 @@
 /**
- * Holding page: what the home page shows for a domain that has no site.
+ * Holding page: a notice above the home page of a domain that has no site.
  *
- * Leave this `null` on a charity's own site; the home page then shows the team
- * as usual. Set it on a repository that only holds a domain: the home page then
- * says who the domain was registered for and how its original group, or another
- * charity, can ask for it.
+ * Leave this `null` on a charity's own site; the page then has no notice. Set
+ * it on a repository that only holds a domain: the notice says who the domain
+ * was registered for and how its original group, or another charity, can ask
+ * for it. Everything else the template shows stays exactly as it is.
  *
  * Every value is public. Write only what is confirmed and leave the rest empty:
  * an empty `originalUser`, `originalUse`, `lastSeenWorking` or `archiveUrl` is

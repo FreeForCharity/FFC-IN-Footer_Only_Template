@@ -1,9 +1,14 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { axe, toHaveNoViolations } from 'jest-axe'
+import RootPage from '../../src/app/page'
+import Footer from '../../src/components/footer'
 import HoldingNotice from '../../src/components/home-page/HoldingNotice'
 import type { HoldingPage } from '../../src/data/holding-page'
 import { siteConfig } from '../../src/lib/site.config'
+
+// This repository's own setting must not decide what these tests see.
+jest.mock('@/data/holding-page', () => ({ holdingPage: null }))
 
 expect.extend(toHaveNoViolations)
 
@@ -26,9 +31,10 @@ const known: HoldingPage = {
 }
 
 describe('HoldingNotice', () => {
-  it('names the domain under one top-level heading', () => {
+  it('names the domain and leaves the top-level heading to the page below', () => {
     render(<HoldingNotice page={unknown} />)
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('on hold')
     expect(screen.getByText('example.org')).toBeInTheDocument()
   })
 
@@ -78,5 +84,41 @@ describe('HoldingNotice', () => {
   it('has no accessibility violations', async () => {
     const { container } = render(<HoldingNotice page={known} />)
     expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+// The notice only adds. Whatever the template renders without it must still be
+// there, unchanged, with it: the team section, the footer and every link.
+describe('a home page with the holding notice', () => {
+  const data = jest.requireMock('@/data/holding-page') as { holdingPage: HoldingPage | null }
+  const renderHome = (page: HoldingPage | null) => {
+    data.holdingPage = page
+    const { container, unmount } = render(
+      <>
+        <RootPage />
+        <Footer />
+      </>
+    )
+    const html = container.innerHTML
+    unmount()
+    return html
+  }
+
+  afterEach(() => {
+    data.holdingPage = null
+  })
+
+  it.each([
+    ['nothing confirmed', unknown],
+    ['everything confirmed', known],
+  ])('still renders all of the plain page, with %s', (_case, page) => {
+    const plain = renderHome(null)
+    const { container: notice } = render(<HoldingNotice page={page} />)
+    const held = renderHome(page)
+
+    expect(plain).toContain('id="team"')
+    expect(plain).toContain('<footer')
+    expect(held).toContain(notice.innerHTML)
+    expect(held.replace(notice.innerHTML, '')).toBe(plain)
   })
 })
