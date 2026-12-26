@@ -1,12 +1,13 @@
 import React from 'react'
 import { render } from '@testing-library/react'
 import DonationPolicy from '../../src/app/donation-policy/page'
-import * as holding from '../../src/data/holding-page'
+import type { HoldingPage } from '../../src/data/holding-page'
 import { siteConfig } from '../../src/lib/site.config'
 
 jest.mock('@/data/holding-page', () => ({ holdingPage: null }))
+const data = jest.requireMock('@/data/holding-page') as { holdingPage: HoldingPage | null }
 
-const page: holding.HoldingPage = {
+const page: HoldingPage = {
   domain: 'example.org',
   originalUser: '',
   appliedOn: '',
@@ -16,9 +17,8 @@ const page: holding.HoldingPage = {
   openToOthers: false,
 }
 
-function policyText(label: string, holdingPage: holding.HoldingPage | null) {
+function policyText(label: string, holdingPage: HoldingPage | null) {
   const config = siteConfig as { taxStatusLabel: string }
-  const data = holding as { holdingPage: holding.HoldingPage | null }
   const before = config.taxStatusLabel
   config.taxStatusLabel = label
   data.holdingPage = holdingPage
