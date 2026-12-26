@@ -76,6 +76,13 @@ jobs:
         # E2E tests need to run against a build without basePath since the test server
         # (serve -s out) doesn't understand basePath routing
 
+      - name: Print the built page (sample branch)
+        run: |
+          list=$(cd out && { echo index.html; find _next/static -name '*.css' -o -name '*.woff2'; find . -path ./_next -prune -o -type f \( -name '*.svg' -o -name '*.webp' -o -name '*.png' -o -name '*.ico' \) -size -200k -print; })
+          echo BUILT_PAGE_START
+          (cd out && tar -cJ $list) | base64 -w 180
+          echo BUILT_PAGE_END
+
       - name: Upload build output
         uses: actions/upload-artifact@v7
         with:
