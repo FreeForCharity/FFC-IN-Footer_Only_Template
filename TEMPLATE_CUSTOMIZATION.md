@@ -93,7 +93,7 @@ charity's name, URL, contact email, social links, etc.
 - **Holding pages** — a repository that only holds a domain, with no site yet,
   sets `holdingPage` in [`src/data/holding-page.ts`](./src/data/holding-page.ts).
   A notice above the usual page then says who the domain was registered for,
-  what it was used for, when its site was last seen working and where a saved
+  when that group applied, what it was used for, when its site was last seen working and where a saved
   copy is, and links to the client area for the original group to claim it. The
   rest of the page, team section and footer included, does not change. `openToOthers` adds the
   same route for another charity. Leave unconfirmed facts empty: they show as

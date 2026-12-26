@@ -15,6 +15,7 @@ expect.extend(toHaveNoViolations)
 const unknown: HoldingPage = {
   domain: 'example.org',
   originalUser: '',
+  appliedOn: '',
   originalUse: '',
   lastSeenWorking: '',
   archiveUrl: '',
@@ -24,6 +25,7 @@ const unknown: HoldingPage = {
 const known: HoldingPage = {
   domain: 'example.org',
   originalUser: 'Example Pantry, in Springfield, Ohio',
+  appliedOn: 'June 2023',
   originalUse: 'The food pantry’s opening hours and news',
   lastSeenWorking: 'March 2024',
   archiveUrl: 'https://web.archive.org/web/20240301000000/https://example.org/',
@@ -40,13 +42,15 @@ describe('HoldingNotice', () => {
 
   it('says a missing fact is being confirmed instead of leaving a gap', () => {
     render(<HoldingNotice page={unknown} />)
-    expect(screen.getAllByText("We're still confirming this.")).toHaveLength(3)
+    expect(screen.getAllByText("We're still confirming this.")).toHaveLength(4)
     expect(screen.getByText("We're looking for one in the Internet Archive.")).toBeInTheDocument()
   })
 
   it('shows each confirmed fact and links the saved copy', () => {
     render(<HoldingNotice page={known} />)
     expect(screen.getByText(known.originalUser)).toBeInTheDocument()
+    expect(screen.getByText('Date of application')).toBeInTheDocument()
+    expect(screen.getByText(known.appliedOn)).toBeInTheDocument()
     expect(screen.getByText(known.originalUse)).toBeInTheDocument()
     expect(screen.getByText(known.lastSeenWorking)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Internet Archive/ })).toHaveAttribute(
