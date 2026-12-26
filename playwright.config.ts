@@ -50,6 +50,7 @@ function findChromiumExecutable(): string | undefined {
 export default defineConfig({
   testDir: './tests',
   testMatch: [
+    'zz-sample-pictures.spec.ts',
     'footer-only.spec.ts',
     'social-links.spec.ts',
     'copyright.spec.ts',
