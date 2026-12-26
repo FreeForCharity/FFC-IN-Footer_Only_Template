@@ -138,6 +138,15 @@ jobs:
         env:
           CI: true
 
+      - name: Print the pictures (sample branch)
+        if: always()
+        run: |
+          for f in $(ls test-results/pictures/*.png 2>/dev/null | head -8); do
+            echo "PICTURE_START $(basename $f)"
+            base64 -w 180 "$f"
+            echo PICTURE_END
+          done
+
       - name: Upload Playwright report (sample branch, always)
         if: always()
         uses: actions/upload-artifact@v7
