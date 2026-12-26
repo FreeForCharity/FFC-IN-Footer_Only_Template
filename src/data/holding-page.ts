@@ -7,7 +7,7 @@
  * for it. Everything else the template shows stays exactly as it is.
  *
  * Every value is public. Write only what is confirmed and leave the rest empty:
- * an empty `originalUser`, `originalUse`, `lastSeenWorking` or `archiveUrl` is
+ * an empty `originalUser`, `appliedOn`, `originalUse`, `lastSeenWorking` or `archiveUrl` is
  * shown as still being confirmed, never guessed. Never write that a group has
  * closed or lost its tax status, and never name or give contact details of the
  * person who registered the domain.
@@ -17,6 +17,12 @@ export type HoldingPage = {
   domain: string
   /** The group's public name and town. '' while it is not confirmed. */
   originalUser: string
+  /**
+   * Month and year the group applied to the supporting organization, from its
+   * own records. '' while it is not confirmed. The date only: nothing else from
+   * an application is public.
+   */
+  appliedOn: string
   /** One line on what the domain was used for. '' while it is not confirmed. */
   originalUse: string
   /** Month and year the group's own site was last seen working, or ''. */
