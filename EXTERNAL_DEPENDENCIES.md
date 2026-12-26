@@ -105,7 +105,7 @@ These are services we directly integrate into our application code.
 - **Implementation:** Embedded widget
 - **Domain:** `www.zeffy.com`
 - **Data Collected:** Donation transaction data
-- **Privacy Policy:** https://www.zeffy.com/privacy
+- **Privacy Policy:** https://support.zeffy.com/legal-data-privacy-security
 
 ### Transparency & Validation
 
