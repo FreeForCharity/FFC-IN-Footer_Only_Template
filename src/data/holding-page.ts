@@ -43,6 +43,7 @@ export type HoldingPage = {
 export const holdingPage: HoldingPage | null = {
   domain: 'sample-domain.org',
   originalUser: 'Sample Group Name, also known as Sample Other Name, in Sample Town',
+  appliedOn: 'Sample Month 2020',
   originalUse: '',
   lastSeenWorking: '',
   archiveUrl: '',
