@@ -156,7 +156,8 @@ const Footer: React.FC = () => {
               { name: 'Team', href: '/#team' },
               // Giving and volunteering pathways. Each is a single link, not a
               // page section: the configured URL, or an email to the charity
-              // when none is set (see donateHref / volunteerHref).
+              // when none is set (see donateHref / volunteerHref). While the
+              // charity has given neither, the entry stays as plain text.
               { name: 'Donate', href: donateHref(), pending: isPending('donationUrl') },
               { name: 'Volunteer', href: volunteerHref(), pending: isPending('volunteerUrl') },
               // FFC footer standard: every supported charity site links back
@@ -167,14 +168,18 @@ const Footer: React.FC = () => {
               const isExternal = link.href.startsWith('http')
               return (
                 <li key={link.name}>
-                  <Link
-                    href={link.href}
-                    target={isExternal ? '_blank' : undefined}
-                    rel={isExternal ? 'noopener noreferrer' : undefined}
-                    className="hover:text-[#F58C23] hover:tracking-widest transition-all text-[16px] font-[500]"
-                  >
-                    {link.name}
-                  </Link>
+                  {link.href ? (
+                    <Link
+                      href={link.href}
+                      target={isExternal ? '_blank' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
+                      className="hover:text-[#F58C23] hover:tracking-widest transition-all text-[16px] font-[500]"
+                    >
+                      {link.name}
+                    </Link>
+                  ) : (
+                    <span className="text-[16px] font-[500]">{link.name}</span>
+                  )}
                   {'pending' in link && link.pending && <PendingNote />}
                 </li>
               )

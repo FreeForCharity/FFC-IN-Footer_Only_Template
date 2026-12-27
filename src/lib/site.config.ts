@@ -82,13 +82,15 @@ export type SiteConfig = {
   /**
    * Absolute https URL of the charity's donation page (Zeffy, PayPal, a page
    * on this site, ...). Empty string falls back to a `mailto:` to
-   * `contactEmail`, so the footer's Donate link always leads somewhere real.
-   * See `donateHref()`.
+   * `contactEmail`. With no email either, the footer keeps the word "Donate"
+   * as plain text, so the link never opens an email to nobody. See
+   * `donateHref()`.
    */
   donationUrl: string
   /**
    * Absolute https URL of the charity's volunteer sign-up page. Empty string
-   * falls back to a `mailto:` to `contactEmail`. See `volunteerHref()`.
+   * falls back to a `mailto:` to `contactEmail`, then to plain text, exactly
+   * like `donationUrl`. See `volunteerHref()`.
    */
   volunteerUrl: string
   /** Plain-language description used for the <meta description> tag. */
@@ -398,11 +400,13 @@ export function mailtoHref(subject?: string): string {
  * A configured https URL, or a `mailto:` to `contactEmail` with `subject`.
  * Anything that is not an https URL (including a `javascript:` value) falls
  * back to the email, so a bad config can never ship a dangerous or dead link.
+ * Returns '' when there is no email either: a `mailto:` without an address opens
+ * a message to nobody, so the caller shows plain text instead of a link.
  */
 function linkOrEmail(url: string, subject: string): string {
   const trimmed = url.trim()
   if (/^https:\/\/\S+$/i.test(trimmed)) return trimmed
-  return mailtoHref(subject)
+  return siteConfig.contactEmail.trim() ? mailtoHref(subject) : ''
 }
 
 /** True when `field` is listed in `siteConfig.pending`. */
@@ -410,12 +414,12 @@ export function isPending(field: PendingField): boolean {
   return siteConfig.pending?.includes(field) ?? false
 }
 
-/** Footer Donate link: `donationUrl`, else an email to the charity. */
+/** Footer Donate link: `donationUrl`, else an email to the charity, else ''. */
 export function donateHref(): string {
   return linkOrEmail(siteConfig.donationUrl, `Donating to ${siteConfig.name}`)
 }
 
-/** Footer Volunteer link: `volunteerUrl`, else an email to the charity. */
+/** Footer Volunteer link: `volunteerUrl`, else an email to the charity, else ''. */
 export function volunteerHref(): string {
   return linkOrEmail(siteConfig.volunteerUrl, `Volunteering with ${siteConfig.name}`)
 }

@@ -64,7 +64,7 @@ describe('siteConfig contract', () => {
       expect(keyword.trim().length).toBeGreaterThan(0)
     }
 
-    // Empty falls back to emailing the charity; anything else must be https.
+    // Empty falls back to the charity's email, if any; anything else must be https.
     for (const url of [siteConfig.donationUrl, siteConfig.volunteerUrl]) {
       if (url !== '') expect(url).toMatch(/^https:\/\//)
     }
