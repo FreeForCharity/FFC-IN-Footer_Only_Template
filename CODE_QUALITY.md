@@ -105,7 +105,7 @@ pnpm run test:watch
 
 **Coverage Requirements**:
 
-- **Enforced minimum**: branches 80%, functions/lines/statements 90% global (`coverageThreshold` in `jest.config.js`; CI runs `pnpm run test:coverage` in the Build + Unit job)
+- **Enforced minimum**: branches 80%, functions/lines/statements 90% global (`coverageThreshold` in `jest.config.js`; CI runs `pnpm run test:coverage` in the Test and Build job)
 - **Goal**: keep coverage at or above that floor as new code lands
 
 ### Playwright

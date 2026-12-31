@@ -8,9 +8,11 @@ import { FaFacebookF, FaLinkedinIn, FaGithub } from 'react-icons/fa'
 import { FaXTwitter } from 'react-icons/fa6'
 import type { IconType } from 'react-icons'
 import type { LucideIcon } from 'lucide-react'
+import { MANAGE_THIS_SITE_TEXT, manageThisSiteHref } from '../../lib/manage-this-site'
 import {
   PENDING_TEXT,
   donateHref,
+  irsStatusHref,
   isPending,
   mailtoHref,
   siteConfig,
@@ -41,6 +43,7 @@ const socialIconByLabel: Record<string, IconType | LucideIcon> = {
 
 const Footer: React.FC = () => {
   const currentYear = React.useMemo(() => new Date().getFullYear(), [])
+  const manageHref = manageThisSiteHref()
   const socialLinks = siteConfig.social.filter((social) => social.href)
   // A legal claim: rendered only when the organization actually holds it.
   const taxStatusLabel = siteConfig.taxStatusLabel.trim()
@@ -109,6 +112,20 @@ const Footer: React.FC = () => {
               </span>
               {isPending('ein') && <PendingNote />}
             </p>
+            {/* The 501(c)(3) claim's evidence: this EIN's own IRS record on
+                ProPublica. Rendered only when the site makes that claim. */}
+            {irsStatusHref() && (
+              <p>
+                <a
+                  href={irsStatusHref()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline text-[18px] aria-font"
+                >
+                  Verify our IRS 501(c)(3) status (ProPublica)
+                </a>
+              </p>
+            )}
           </div>
         </div>
 
@@ -139,7 +156,8 @@ const Footer: React.FC = () => {
               { name: 'Team', href: '/#team' },
               // Giving and volunteering pathways. Each is a single link, not a
               // page section: the configured URL, or an email to the charity
-              // when none is set (see donateHref / volunteerHref).
+              // when none is set (see donateHref / volunteerHref). While the
+              // charity has given neither, the entry stays as plain text.
               { name: 'Donate', href: donateHref(), pending: isPending('donationUrl') },
               { name: 'Volunteer', href: volunteerHref(), pending: isPending('volunteerUrl') },
               // FFC footer standard: every supported charity site links back
@@ -150,14 +168,18 @@ const Footer: React.FC = () => {
               const isExternal = link.href.startsWith('http')
               return (
                 <li key={link.name}>
-                  <Link
-                    href={link.href}
-                    target={isExternal ? '_blank' : undefined}
-                    rel={isExternal ? 'noopener noreferrer' : undefined}
-                    className="hover:text-[#F58C23] hover:tracking-widest transition-all text-[16px] font-[500]"
-                  >
-                    {link.name}
-                  </Link>
+                  {link.href ? (
+                    <Link
+                      href={link.href}
+                      target={isExternal ? '_blank' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
+                      className="hover:text-[#F58C23] hover:tracking-widest transition-all text-[16px] font-[500]"
+                    >
+                      {link.name}
+                    </Link>
+                  ) : (
+                    <span className="text-[16px] font-[500]">{link.name}</span>
+                  )}
                   {'pending' in link && link.pending && <PendingNote />}
                 </li>
               )
@@ -367,6 +389,21 @@ const Footer: React.FC = () => {
           >
             {siteConfig.supportedBy.name}
           </Link>
+          {manageHref && (
+            <>
+              {' | '}
+              {/* FFC footer standard: "Manage this site" goes to this site's own
+                  repository README, which explains how the charity's team edits
+                  the site. Keep it when customizing. */}
+              <a
+                href={manageHref}
+                rel="noopener"
+                className="underline text-[#2EA3F2] hover:text-[#2EA3F2] transition-colors"
+              >
+                {MANAGE_THIS_SITE_TEXT}
+              </a>
+            </>
+          )}
           {siteConfig.parentOrg && (
             <>
               {' | A project of '}

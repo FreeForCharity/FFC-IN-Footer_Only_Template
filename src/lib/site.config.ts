@@ -82,13 +82,15 @@ export type SiteConfig = {
   /**
    * Absolute https URL of the charity's donation page (Zeffy, PayPal, a page
    * on this site, ...). Empty string falls back to a `mailto:` to
-   * `contactEmail`, so the footer's Donate link always leads somewhere real.
-   * See `donateHref()`.
+   * `contactEmail`. With no email either, the footer keeps the word "Donate"
+   * as plain text, so the link never opens an email to nobody. See
+   * `donateHref()`.
    */
   donationUrl: string
   /**
    * Absolute https URL of the charity's volunteer sign-up page. Empty string
-   * falls back to a `mailto:` to `contactEmail`. See `volunteerHref()`.
+   * falls back to a `mailto:` to `contactEmail`, then to plain text, exactly
+   * like `donationUrl`. See `volunteerHref()`.
    */
   volunteerUrl: string
   /** Plain-language description used for the <meta description> tag. */
@@ -151,6 +153,13 @@ export type SiteConfig = {
   phone: { display: string; tel: string }
   /** Physical office addresses shown in the footer contact column. */
   addresses: readonly SiteAddress[]
+  /**
+   * The charity's own state, as its law is named on the Terms page: 'State of
+   * Ohio', 'Commonwealth of Pennsylvania'. Leave it empty until it is known:
+   * the page then says "the state where the organization is established"
+   * rather than naming a wrong one.
+   */
+  governingState: string
   /**
    * Candid (GuideStar) transparency seal and profile links shown in the footer.
    * `sealUrl` is Candid's live seal widget for the charity's own Candid
@@ -242,6 +251,7 @@ export const siteConfig: SiteConfig = {
         'https://www.google.com/maps/place/Free+For+Charity/@40.7768455,-77.8963305,17z/data=!3m1!4b1!4m6!3m5!1s0x89cea944b44a2e01:0x6fc2d6bf09e00a0f!8m2!3d40.7768415!4d-77.8937556!16s%2Fg%2F11vzvbl2d7?entry=ttu&g_ep=EgoyMDI1MTEyMy4xIKXMDSoASAFQAw%3D%3D',
     },
   ],
+  governingState: '',
   taxStatusLabel: 'a US 501c3 Non Profit',
   guidestar: {
     sealUrl: 'https://widgets.guidestar.org/prod/v1/pdp/transparency-seal/9326392/svg',
@@ -390,11 +400,13 @@ export function mailtoHref(subject?: string): string {
  * A configured https URL, or a `mailto:` to `contactEmail` with `subject`.
  * Anything that is not an https URL (including a `javascript:` value) falls
  * back to the email, so a bad config can never ship a dangerous or dead link.
+ * Returns '' when there is no email either: a `mailto:` without an address opens
+ * a message to nobody, so the caller shows plain text instead of a link.
  */
 function linkOrEmail(url: string, subject: string): string {
   const trimmed = url.trim()
   if (/^https:\/\/\S+$/i.test(trimmed)) return trimmed
-  return mailtoHref(subject)
+  return siteConfig.contactEmail.trim() ? mailtoHref(subject) : ''
 }
 
 /** True when `field` is listed in `siteConfig.pending`. */
@@ -402,12 +414,28 @@ export function isPending(field: PendingField): boolean {
   return siteConfig.pending?.includes(field) ?? false
 }
 
-/** Footer Donate link: `donationUrl`, else an email to the charity. */
+/** Footer Donate link: `donationUrl`, else an email to the charity, else ''. */
 export function donateHref(): string {
   return linkOrEmail(siteConfig.donationUrl, `Donating to ${siteConfig.name}`)
 }
 
-/** Footer Volunteer link: `volunteerUrl`, else an email to the charity. */
+/** Footer Volunteer link: `volunteerUrl`, else an email to the charity, else ''. */
 export function volunteerHref(): string {
   return linkOrEmail(siteConfig.volunteerUrl, `Volunteering with ${siteConfig.name}`)
+}
+
+/**
+ * Footer "verify our 501(c)(3) status" link: the charity's own record on
+ * ProPublica's Nonprofit Explorer, which republishes the IRS exempt-organization
+ * data for that EIN. Derived from `ein`, so it always points at this charity's
+ * own record. It backs the 501(c)(3) claim, so it is returned only when the
+ * site makes that claim (`taxStatusLabel` set) and has a real 9-digit EIN;
+ * otherwise ''. The Candid seal stays separate: it shows only when the
+ * charity has its own Candid profile.
+ */
+export function irsStatusHref(): string {
+  if (!siteConfig.taxStatusLabel.trim() || isPending('ein')) return ''
+  const digits = siteConfig.ein.replace(/\D/g, '')
+  if (digits.length !== 9) return ''
+  return `https://projects.propublica.org/nonprofits/organizations/${digits}`
 }

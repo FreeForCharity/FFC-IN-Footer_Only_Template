@@ -112,7 +112,7 @@ The deployment workflow runs automatically when:
 
 Runs on all pull requests and pushes to main, as three jobs:
 
-1. **Build + Unit** (`build-and-unit`):
+1. **Test and Build** (`build-and-unit`):
    1. **Checkout code**, **Setup pnpm**, **Setup Node.js** (24.x)
    2. **Install dependencies**: Runs `pnpm install --frozen-lockfile` for a clean installation
    3. **Check formatting**: Runs Prettier format check

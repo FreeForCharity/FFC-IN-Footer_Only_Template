@@ -329,7 +329,7 @@ Tests run automatically in GitHub Actions with the following workflows:
 
 - Triggers: Pull requests and pushes to main
 - Jobs:
-  1. **Build + Unit**: install dependencies, check formatting (Prettier), lint (ESLint), run unit tests (Jest), build site, upload `./out` as an artifact
+  1. **Test and Build**: install dependencies, check formatting (Prettier), lint (ESLint), run unit tests (Jest), build site, upload `./out` as an artifact
   2. **E2E (shard N/4)**: download the build artifact, install Playwright (Chromium), run E2E tests (Playwright) across 4 shards
   3. **Link Check (soft fail)**: build site and run `pnpm run check-links`
 - If any test fails, the build is marked as failed

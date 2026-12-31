@@ -58,7 +58,7 @@ Create ruleset named "Protect Main":
 - [ ] Restrict deletions
 - [ ] Require pull request before merging
 - [ ] Require status checks to pass:
-  - [ ] Build + Unit (CI workflow)
+  - [ ] Test and Build (CI workflow)
   - [ ] E2E (shard 1/4) through E2E (shard 4/4) (CI workflow)
   - [ ] Analyze (javascript-typescript)
   - [ ] Analyze (actions)

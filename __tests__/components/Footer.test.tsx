@@ -303,23 +303,27 @@ describe('Footer component', () => {
     expect(siteConfig.mission.trim().length).toBeGreaterThan(0)
   })
 
-  // Donate and Volunteer are always rendered: a configured https page when
-  // there is one, otherwise an email to the charity. Exercised by varying the
-  // config so both branches are tested whatever this fork ships.
+  // Donate and Volunteer are always listed: a link to the configured https page
+  // when there is one, otherwise to the charity's email, otherwise plain text.
+  // Exercised by varying the config so every branch is tested whatever this
+  // fork ships.
   describe.each([
     ['Donate', 'donationUrl'],
     ['Volunteer', 'volunteerUrl'],
   ] as const)('the %s quick link', (label, key) => {
     const original = siteConfig[key]
+    const originalEmail = siteConfig.contactEmail
+    beforeEach(() => {
+      siteConfig.contactEmail = 'hello@example.org'
+    })
     afterEach(() => {
       siteConfig[key] = original
+      siteConfig.contactEmail = originalEmail
     })
 
-    const linkFor = () =>
-      within(screen.getByText('Quick Links').parentElement!.querySelector('ul')!).getByRole(
-        'link',
-        { name: label }
-      )
+    const quickLinks = () =>
+      within(screen.getByText('Quick Links').parentElement!.querySelector('ul')!)
+    const linkFor = () => quickLinks().getByRole('link', { name: label })
 
     it('points at the configured https page, opening in a new tab', () => {
       siteConfig[key] = 'https://example.org/give-or-help'
@@ -340,6 +344,17 @@ describe('Footer component', () => {
       const href = linkFor().getAttribute('href')!
       expect(href.startsWith(`mailto:${siteConfig.contactEmail}?subject=`)).toBe(true)
       expect(linkFor()).not.toHaveAttribute('target')
+    })
+
+    it.each([
+      ['empty', ''],
+      ['whitespace', '  '],
+    ])('stays as plain text when there is no URL and the email is %s', (_case, email) => {
+      siteConfig[key] = ''
+      siteConfig.contactEmail = email
+      render(<Footer />)
+      expect(quickLinks().getByText(label).closest('a')).toBeNull()
+      expect(document.querySelector('a[href^="mailto:?"]')).toBeNull()
     })
   })
 
@@ -521,10 +536,13 @@ describe('pending footer fields', () => {
     expect(screen.queryByText('Direct Candid Profile Link')).toBeNull()
     expect(document.querySelector('a[href^="tel:"]')).toBeNull()
     expect(document.querySelector('a[href*="google.com/maps"]')).toBeNull()
-    expect(document.querySelector('a[href="mailto:"]')).toBeNull()
+    expect(document.querySelector('a[href^="mailto:"]')).toBeNull()
+    expect(screen.getByText('Donate').closest('a')).toBeNull()
+    expect(screen.getByText('Volunteer').closest('a')).toBeNull()
   })
 
   it('shows a Donate / Volunteer placeholder beside the link only while that URL is pending', () => {
+    siteConfig.contactEmail = 'hello@example.org'
     siteConfig.donationUrl = ''
     siteConfig.volunteerUrl = ''
     siteConfig.pending = ['donationUrl']
@@ -608,5 +626,51 @@ describe('pending footer fields', () => {
       expect(seal()).toBeNull()
       expect(directLink()).toBeNull()
     })
+  })
+})
+
+describe('IRS 501(c)(3) status link', () => {
+  const original = {
+    ein: siteConfig.ein,
+    taxStatusLabel: siteConfig.taxStatusLabel,
+    pending: siteConfig.pending,
+  }
+  afterEach(() => {
+    Object.assign(siteConfig, original)
+  })
+  const linkName = 'Verify our IRS 501(c)(3) status (ProPublica)'
+
+  it("links the site's own EIN record on ProPublica when the site claims 501(c)(3)", () => {
+    siteConfig.ein = '12-3456780'
+    siteConfig.taxStatusLabel = 'a US 501c3 Non Profit'
+    siteConfig.pending = []
+    render(<Footer />)
+    const link = screen.getByRole('link', { name: linkName })
+    expect(link).toHaveAttribute(
+      'href',
+      'https://projects.propublica.org/nonprofits/organizations/123456780'
+    )
+    expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))
+  })
+
+  it('shows no link when the site makes no 501(c)(3) claim', () => {
+    siteConfig.ein = '12-3456780'
+    siteConfig.taxStatusLabel = ''
+    siteConfig.pending = []
+    render(<Footer />)
+    expect(screen.queryByRole('link', { name: linkName })).toBeNull()
+  })
+
+  it('shows no link while the EIN is pending or not a 9-digit EIN', () => {
+    siteConfig.taxStatusLabel = 'a US 501c3 Non Profit'
+    siteConfig.ein = ''
+    siteConfig.pending = ['ein']
+    const { unmount } = render(<Footer />)
+    expect(screen.queryByRole('link', { name: linkName })).toBeNull()
+    unmount()
+    siteConfig.ein = '12-345'
+    siteConfig.pending = []
+    render(<Footer />)
+    expect(screen.queryByRole('link', { name: linkName })).toBeNull()
   })
 })
