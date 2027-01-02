@@ -88,14 +88,15 @@ Visit [http://localhost:3000](http://localhost:3000)
 
 ### Components
 
-| Component              | Purpose                                                                       |
-| ---------------------- | ----------------------------------------------------------------------------- |
-| **Footer**             | Contact info, social media, policy links, GuideStar badge, copyright          |
-| **Header**             | Responsive navigation with mobile menu and search                             |
-| **Cookie Consent**     | GDPR-compliant banner with Accept All / Decline All / Customize               |
-| **Google Tag Manager** | Analytics integration with consent-aware tracking                             |
-| **Team Section**       | Data-driven team member display                                               |
-| **TeamMemberCard**     | Individual team member card with initials, name, role, optional LinkedIn link |
+| Component              | Purpose                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| **Footer**             | Contact info, social media, policy links, GuideStar badge, copyright                   |
+| **Header**             | Responsive navigation with mobile menu and search                                      |
+| **Cookie Consent**     | GDPR-compliant banner with Accept All / Decline All / Customize                        |
+| **Google Tag Manager** | Analytics integration with consent-aware tracking                                      |
+| **Team Section**       | Data-driven team member display                                                        |
+| **Contact Form**       | Optional, off by default. Opens an email to the charity in the visitor's own email app |
+| **TeamMemberCard**     | Individual team member card with initials, name, role, optional LinkedIn link          |
 
 ### Policy Pages (6 Routes)
 
@@ -150,6 +151,7 @@ src/
     cookie-consent/                       # Cookie consent banner + preferences modal
     google-tag-manager/                   # GTM integration
     home-page/TheFreeForCharityTeam/      # Team section
+    home-page/ContactForm/                # Optional contact form (opens an email)
     ui/TeamMemberCard.tsx                 # Team member card component
   data/
     team.ts                               # Team member data loader
@@ -224,6 +226,7 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed deployment instructions.
 - **Organization info, contact details, SEO identity**: Edit `src/lib/site.config.ts` — the single source of truth (name, EIN, phone, addresses, GuideStar links, social links, contact email). The footer and site metadata read from it. See [TEMPLATE_CUSTOMIZATION.md](./TEMPLATE_CUSTOMIZATION.md) for the full map.
 - **Footer quick links**: Edit the labels/anchors inline in `src/components/footer/index.tsx` to match your site's sections (keep the `Supported Charity Login` entry)
 - **Team members**: Edit JSON files in `src/data/team/`
+- **Contact form**: Off by default. Set `contactForm.show` to `true` in `src/lib/site.config.ts` and list the reasons people write to you. See [TEMPLATE_CUSTOMIZATION.md](./TEMPLATE_CUSTOMIZATION.md#the-contact-form--contactform)
 - **Policy content**: Update policy page content in `src/app/*/page.tsx`
 - **Analytics**: Set your GTM ID in `src/lib/analytics.config.ts`
 - **Branding**: Replace logos in `public/` and update color scheme in `globals.css`
