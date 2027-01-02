@@ -44,7 +44,8 @@ test.describe('Footer-only template', () => {
 
     await expect(page.locator('footer')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Quick Links' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Contact Us' })).toBeVisible()
+    // Inside the footer: a site may title its contact form "Contact us" too.
+    await expect(page.locator('footer').getByRole('heading', { name: 'Contact Us' })).toBeVisible()
   })
 
   test('should render a home page with a single top-level heading', async ({ page }) => {

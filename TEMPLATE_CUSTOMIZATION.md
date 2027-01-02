@@ -33,6 +33,7 @@ charity's name, URL, contact email, social links, etc.
 | `url`                         | `metadataBase`, sitemap entries, robots `Sitemap:` line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `twitterHandle`               | Twitter card `site` attribute (the leading `@` is added automatically)                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `contactEmail`                | Footer e-mail link. `security.txt` has its own `Contact:` line — keep them in sync.                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `contactForm`                 | Optional contact form below the team section (see below). Off until `show` is `true`; the address is `contactEmail`                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `keywords`                    | `<meta keywords>`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `themeColor`                  | Web manifest `theme_color` and `background_color`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `vulnerabilityDisclosurePath` | Vulnerability disclosure link target                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -45,6 +46,32 @@ charity's name, URL, contact email, social links, etc.
 | `supportedBy`                 | Permanent "Supported by Free For Charity" bottom-bar attribution and "Supported Charity Login" quick link. Part of the FFC footer standard: required, always rendered — do **not** change or remove it when customizing.                                                                                                                                                                                                                                                                                                                         |
 | `parentOrg`                   | Footer "a project of" parent-org clause (omit for a standalone charity)                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `pending`                     | Optional list of footer-standard fields still awaiting the charity (`email`, `phone`, `address`, `ein`, `guidestar`, `social`, `team`, `donationUrl`, `volunteerUrl`). Each listed field keeps an empty value and shows "Awaiting information from the charity" in its slot. See below                                                                                                                                                                                                                                                           |
+
+### The contact form — `contactForm`
+
+Off by default, because this template usually sits under a site that already has
+its own pages. To use it, set `show: true`:
+
+```ts
+// src/lib/site.config.ts
+contactForm: {
+  show: true,
+  title: 'Send us an email',
+  reasons: ['Ask about our programs', 'Offer to help', 'Something else'],
+},
+```
+
+It then shows below the team section on the home page. To put it on a page of
+your own instead, render `<ContactForm />` from
+[`src/components/home-page/ContactForm`](./src/components/home-page/ContactForm/index.tsx)
+there, and take it out of `src/app/home-page/index.tsx`.
+
+The form opens an email to `contactEmail` in the visitor's own email app, and
+the visitor presses send there. No server receives it and nothing is stored. A
+form needs a purpose, so it shows only with a `title` and at least one of the
+`reasons` people write to your charity; the reason the visitor picks becomes the
+subject of the email. While `email` is pending it shows the placeholder, and
+with no email address it hides.
 
 ### Things `siteConfig` does NOT drive
 

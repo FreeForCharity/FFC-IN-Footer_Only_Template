@@ -42,6 +42,15 @@ export type SiteAddress = {
   mapUrl: string
 }
 
+export type SiteContactForm = {
+  /** Shows the form. */
+  show: boolean
+  /** Heading that says what the form is for. */
+  title: string
+  /** Reasons to write. The visitor picks one and it becomes the email's subject. */
+  reasons: readonly string[]
+}
+
 /**
  * A footer-standard field the charity has not supplied yet. Listing a field in
  * `siteConfig.pending` renders a visible "awaiting information" placeholder in
@@ -136,6 +145,14 @@ export type SiteConfig = {
    * Keep them in sync manually when you change either.
    */
   contactEmail: string
+  /**
+   * Contact form that opens an email to `contactEmail` in the visitor's own
+   * email app. It sends nothing to a server. A form needs a purpose, so it
+   * renders only with `show`, a `title` and at least one reason. Omit it for no
+   * form. Off by default here: this template sits under a site the charity
+   * already has, whose own pages come first.
+   */
+  contactForm?: SiteContactForm
   /** SEO keywords used in the root layout metadata. */
   keywords: readonly string[]
   /** Default theme color (used by manifest and meta tag). */
@@ -217,6 +234,11 @@ export const siteConfig: SiteConfig = {
   url: 'https://ffcworkingsite1.org',
   twitterHandle: '@freeforcharity',
   contactEmail: 'clarkemoyer@freeforcharity.org',
+  contactForm: {
+    show: false,
+    title: 'Send us an email',
+    reasons: ['Ask about our programs', 'Offer to help', 'Ask about a donation', 'Something else'],
+  },
   keywords: [
     'nonprofit',
     'charity',
@@ -407,6 +429,24 @@ function linkOrEmail(url: string, subject: string): string {
   const trimmed = url.trim()
   if (/^https:\/\/\S+$/i.test(trimmed)) return trimmed
   return siteConfig.contactEmail.trim() ? mailtoHref(subject) : ''
+}
+
+/** The contact form's reasons to write: no blanks, no repeats. */
+export function contactFormReasons(): string[] {
+  const reasons = (siteConfig.contactForm?.reasons ?? []).map((reason) => reason.trim())
+  return [...new Set(reasons.filter(Boolean))]
+}
+
+/**
+ * The contact form: shown when `contactForm` is switched on with a title and at
+ * least one reason, and there is an address to write to, or one is still
+ * awaiting the charity (the section then shows the placeholder instead of the
+ * form — see `PendingField`).
+ */
+export function contactFormVisible(): boolean {
+  const form = siteConfig.contactForm
+  if (!form?.show || !form.title.trim() || contactFormReasons().length === 0) return false
+  return siteConfig.contactEmail.trim() !== '' || isPending('email')
 }
 
 /** True when `field` is listed in `siteConfig.pending`. */

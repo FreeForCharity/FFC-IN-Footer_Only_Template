@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Optional contact form that opens an email in the visitor's own email app, switched on in `contactForm` in `src/lib/site.config.ts`
 - Community health files for better GitHub integration
   - SUPPORT.md for support resources
   - .github/FUNDING.yml for sponsorship information
