@@ -25,6 +25,13 @@ function classifyDonationResponse({ provider, status, server = '', body = '', mi
   // Other PayPal statuses (404, 5xx, connection failure) still fail.
   const dataDomeBlock = provider === 'paypal' && status === 403
   if (cloudflareBlock || cloudflareChallenge || dataDomeBlock) return 'automation-blocked'
+  // Any other 403 from a donation provider: bot walls change shape (Zeffy's
+  // 403 to GitHub runners on FFC-EX-anbministries.org, Dec 13-17 2026, failed
+  // every nightly run while the form loaded for visitors). A 403 means the
+  // provider refused the automated probe, not that the form is gone, so it is
+  // reported as unverified by automation (a warning). 404, 5xx and connection
+  // failures still fail. The workflow still logs each 403's shape.
+  if (status === 403) return 'automation-blocked'
   return status >= 200 && status < 400 ? 'reachable' : 'unreachable'
 }
 
